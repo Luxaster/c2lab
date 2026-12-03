@@ -1,0 +1,21 @@
+# 构建产物
+target/
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# 运行时数据
+logs/
+*.log
+
+# 临时素材（调研用）
+_research/
+_spike/
+
+# 发布产物
+dist/
+# Rust 核心的构建产物（由 cargo 生成，不进仓库）
+src/c2Lab.App/Native/*.dll
+*.dll

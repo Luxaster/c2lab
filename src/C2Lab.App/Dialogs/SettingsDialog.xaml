@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="c2Lab.App.Dialogs.SettingsDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="设置"
+    PrimaryButtonText="保存"
+    CloseButtonText="取消"
+    DefaultButton="Primary">
+
+    <StackPanel Spacing="14" Width="420">
+        <StackPanel Spacing="6">
+            <TextBlock Text="安装根目录" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="RootBox" PlaceholderText="例如 D:\Games" />
+                <Button Grid.Column="1" Content="浏览…" Click="OnBrowseClick" />
+            </Grid>
+            <TextBlock FontSize="11" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                       Text="新安装的游戏会放在这个目录下，每个游戏一个子目录；国服与国际服互不覆盖。" />
+        </StackPanel>
+
+        <StackPanel Spacing="6">
+            <TextBlock Text="下载缓存" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="CacheText" Text="正在统计…" FontSize="12" VerticalAlignment="Center" />
+                <Button x:Name="ClearCacheButton" Grid.Column="1" Content="清理" Click="OnClearCacheClick"
+                        IsEnabled="False" />
+            </Grid>
+            <TextBlock FontSize="11" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                       Text="分卷与临时文件。清理不会影响已安装的游戏，只是下次下载需要重新拉取。" />
+        </StackPanel>
+
+        <StackPanel Spacing="6">
+            <TextBlock Text="下载限速（KB/s）" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <NumberBox x:Name="LimitBox" Minimum="0" Maximum="102400" SmallChange="256"
+                       SpinButtonPlacementMode="Inline" />
+            <TextBlock FontSize="11" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                       Text="0 表示不限速。想让下载别占满带宽就填一个值，例如 2048 = 2 MB/s。" />
+        </StackPanel>
+
+        <StackPanel Spacing="6">
+            <TextBlock Text="同时下载的分卷数" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <NumberBox x:Name="ConcurrencyBox" Minimum="1" Maximum="8" SmallChange="1"
+                       SpinButtonPlacementMode="Inline" />
+            <TextBlock FontSize="11" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                       Text="默认 4。带宽充足时可以调高，弱网建议降低以减少超时。" />
+        </StackPanel>
+
+        <Border BorderThickness="0,1,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                Padding="0,12,0,0">
+            <StackPanel Spacing="6">
+                <Button Content="删除启动器…" Click="OnDeleteLauncherClick"
+                        Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                <TextBlock FontSize="11" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                           Text="只会删除 c2Lab 自己（程序、设置、素材缓存），不会删除任何已安装的游戏本体。" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</ContentDialog>

@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="c2Lab.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:c2Lab.App.Controls"
+    xmlns:vm="using:c2Lab.App.ViewModels">
+
+    <Grid x:Name="RootGrid" IsTabStop="True">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 标题栏：只有品牌与当前游戏，功能按钮都在右侧信息栏里 -->
+        <Grid Grid.Row="0">
+            <Grid x:Name="AppTitleBar" Padding="12,0">
+                <!-- 标题栏只留当前游戏：产品名放到窗口标题（任务栏），不在界面上重复 -->
+                <TextBlock x:Name="TitleGame" FontSize="13" VerticalAlignment="Center"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+                <!-- 全局设置：在信息栏外面的右上角 -->
+                <!-- 离右上角的窗口按钮远一点，避免误触 -->
+                <Button HorizontalAlignment="Right" VerticalAlignment="Center" Width="32" Height="28"
+                        Margin="0,0,140,0"
+                        MinWidth="0" Padding="0" Background="Transparent" BorderThickness="0" CornerRadius="0"
+                        ToolTipService.ToolTip="设置" AutomationProperties.Name="设置"
+                        Click="OnGlobalSettingsClick">
+                    <FontIcon Glyph="&#xE713;" FontSize="14" />
+                </Button>
+            </Grid>
+
+        </Grid>
+
+        <!-- 两列：左边是游戏面板（游戏框 + 小图活动框 + 大图显示框），右边是信息栏 -->
+        <Grid Grid.Row="1" Padding="8,8,8,8" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="340" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 游戏面板：上面是图标区（可拖动摆放），下面整块大图显示框；活动框叠在大图右上角 -->
+            <Grid x:Name="CanvasHost" SizeChanged="OnCanvasHostSizeChanged" RowSpacing="4">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Canvas x:Name="GameCanvas" HorizontalAlignment="Stretch" VerticalAlignment="Top" />
+                <ContentPresenter x:Name="HeroHost" Grid.Row="1"
+                                  HorizontalContentAlignment="Stretch"
+                                  VerticalContentAlignment="Stretch"
+                                  SizeChanged="OnHeroHostSizeChanged" />
+            </Grid>
+
+            <!-- 信息栏 -->
+            <Border x:Name="InfoPanel" Grid.Column="1" BorderThickness="1"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    Background="{ThemeResource LayerFillColorDefaultBrush}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- 信息栏头部：当前游戏 + 区服切换 -->
+                    <Grid Padding="16,14,14,12" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Background="{x:Bind ViewModel.RailAccentBrush, Mode=OneWay}" Width="3"
+                                Margin="0,2,10,2" />
+                        <StackPanel Grid.Column="1" Spacing="6">
+                            <TextBlock Text="{x:Bind ViewModel.HeroName, Mode=OneWay}" FontSize="22"
+                                       FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Text="{x:Bind ViewModel.HeroRegion, Mode=OneWay}" FontSize="12"
+                                           VerticalAlignment="Center"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <Button Click="OnRegionSwitchClick" Background="Transparent" BorderThickness="1"
+                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                        CornerRadius="0" Padding="8,3" FontSize="11" MinWidth="0"
+                                        Visibility="{x:Bind ViewModel.RegionSwitchVisibility, Mode=OneWay}"
+                                        ToolTipService.ToolTip="{x:Bind ViewModel.RegionSwitchToolTip, Mode=OneWay}"
+                                        AutomationProperties.Name="{x:Bind ViewModel.RegionSwitchToolTip, Mode=OneWay}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon Glyph="&#xE8AB;" FontSize="11" />
+                                        <TextBlock Text="{x:Bind ViewModel.RegionSwitchLabel, Mode=OneWay}" FontSize="11" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- 检查更新：就贴在游戏名右侧，不再另外占一块 -->
+                        <Button Grid.Column="2" VerticalAlignment="Top" Padding="8,4" MinWidth="0" CornerRadius="0"
+                                Background="Transparent" BorderThickness="1"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                Click="OnCheckUpdateClick"
+                                ToolTipService.ToolTip="检查这款游戏的官方最新版本"
+                                AutomationProperties.Name="检查更新">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE895;" FontSize="11" />
+                                <TextBlock Text="检查更新" FontSize="11" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <!-- 轮播图：放在信息栏里，游戏名下面、活动上面 -->
+                    <Grid Grid.Row="1" Margin="16,0,14,10"
+                          Visibility="{x:Bind ViewModel.BannerVisibility, Mode=OneWay}">
+                        <Border BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                            <Button Padding="0" BorderThickness="0" CornerRadius="0" Background="Transparent"
+                                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                                    Click="OnBannerOpenClick"
+                                    ToolTipService.ToolTip="打开官方活动页"
+                                    AutomationProperties.Name="官方活动">
+                                <Image x:Name="BannerImage" Source="{x:Bind ViewModel.CurrentBanner, Mode=OneWay}"
+                                       Stretch="Uniform" HorizontalAlignment="Stretch"
+                                       MaxHeight="240">
+                                    <Image.RenderTransform>
+                                        <TranslateTransform x:Name="BannerShift" />
+                                    </Image.RenderTransform>
+                                </Image>
+                            </Button>
+                        </Border>
+
+                        <Button Width="30" Height="30" MinWidth="0" Padding="0" CornerRadius="14"
+                                HorizontalAlignment="Left" VerticalAlignment="Center" Margin="6,0,0,0"
+                                Background="#66000000" BorderThickness="0"
+                                Visibility="{x:Bind ViewModel.BannerNavVisibility, Mode=OneWay}"
+                                Click="OnBannerPrevClick"
+                                ToolTipService.ToolTip="上一张" AutomationProperties.Name="上一张">
+                            <FontIcon Glyph="&#xE76B;" FontSize="12" Foreground="White" />
+                        </Button>
+                        <Button Width="30" Height="30" MinWidth="0" Padding="0" CornerRadius="14"
+                                HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0"
+                                Background="#66000000" BorderThickness="0"
+                                Visibility="{x:Bind ViewModel.BannerNavVisibility, Mode=OneWay}"
+                                Click="OnBannerNextClick"
+                                ToolTipService.ToolTip="下一张" AutomationProperties.Name="下一张">
+                            <FontIcon Glyph="&#xE76C;" FontSize="12" Foreground="White" />
+                        </Button>
+
+                        <Border Background="#66000000" Padding="6,2" Margin="0,0,8,8"
+                                HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                Visibility="{x:Bind ViewModel.BannerNavVisibility, Mode=OneWay}">
+                            <TextBlock Text="{x:Bind ViewModel.BannerIndexText, Mode=OneWay}" FontSize="11"
+                                       Foreground="White" />
+                        </Border>
+                    </Grid>
+
+                    <controls:DetailPane Grid.Row="2" x:Name="Details"
+                                         Tile="{x:Bind ViewModel.SelectedTile, Mode=OneWay}"
+                                         OfficialContent="{x:Bind ViewModel.Content, Mode=OneWay}"
+                                         PrimaryRequested="OnPrimaryRequested"
+                                         CancelRequested="OnCancelDownloadRequested"
+                                         UninstallRequested="OnUninstallGameRequested"
+                                         RevealRequested="OnRevealRequested"
+                                         PickPathRequested="OnPickPathRequested"
+ />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- 状态栏 -->
+        <Grid Grid.Row="2" Padding="8,2,8,8" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ProgressRing IsActive="{x:Bind ViewModel.IsRefreshing, Mode=OneWay}" Width="14" Height="14" />
+            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.StatusText, Mode=OneWay}" FontSize="12"
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock Grid.Column="2" FontSize="12" VerticalAlignment="Center"
+                       Foreground="{ThemeResource TextFillColorTertiaryBrush}">
+                <Run Text="官方素材语言：" /><Run Text="{x:Bind ViewModel.LanguageLabel, Mode=OneWay}" />
+            </TextBlock>
+        </Grid>
+    </Grid>
+</Window>
